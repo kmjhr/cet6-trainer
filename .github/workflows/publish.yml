@@ -1,0 +1,37 @@
+name: publish-app
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch app file
+        run: |
+          set -e
+          curl -fsSL "https://aka.doubaocdn.com/s/PeNbJaNBCI" -o /tmp/index.html
+          ls -l /tmp/index.html
+          head -c 120 /tmp/index.html
+      - name: Push to gh-pages
+        run: |
+          set -e
+          mkdir -p /tmp/site
+          cp /tmp/index.html /tmp/site/index.html
+          touch /tmp/site/.nojekyll
+          cd /tmp/site
+          git init -b gh-pages
+          git config user.name "kmjhr"
+          git config user.email "m15818959903@163.com"
+          git add -A
+          git commit -m "publish app"
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push -f origin gh-pages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
